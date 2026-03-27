@@ -35,6 +35,10 @@ export function useAnalyse() {
         return;
       }
 
+      // Extract submission ID from header
+      const sid = response.headers.get('X-Submission-Id');
+      if (sid) setSubmissionId(sid);
+
       setStatus('analysing');
 
       const reader = response.body.getReader();

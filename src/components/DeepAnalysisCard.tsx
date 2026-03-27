@@ -7,6 +7,7 @@ import { SentimentBadge } from '@/components/ui/SentimentBadge';
 interface DeepAnalysisCardProps {
   data: DeepAnalysis | null;
   loading: boolean;
+  error?: string | null;
 }
 
 function Skeleton() {
@@ -36,7 +37,14 @@ function Skeleton() {
   );
 }
 
-export function DeepAnalysisCard({ data, loading }: DeepAnalysisCardProps) {
+export function DeepAnalysisCard({ data, loading, error }: DeepAnalysisCardProps) {
+  if (error) {
+    return (
+      <div className="p-4 border border-red-200 rounded-lg bg-red-50">
+        <p className="text-sm text-red-600">Deep analysis unavailable</p>
+      </div>
+    );
+  }
   if (loading && !data) return <Skeleton />;
   if (!data) return null;
 

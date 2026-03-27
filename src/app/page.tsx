@@ -9,6 +9,7 @@ import { FilterBar } from '@/components/Dashboard/FilterBar';
 import { useAnalyse } from '@/hooks/useAnalyse';
 import { useDeepAnalysisPoll } from '@/hooks/useDeepAnalysisPoll';
 import { useSubmissions } from '@/hooks/useSubmissions';
+import { useCategories } from '@/hooks/useCategories';
 
 export default function HomePage() {
   const {
@@ -21,9 +22,11 @@ export default function HomePage() {
     analyse,
   } = useAnalyse();
 
-  const { deepAnalysis, loading: deepLoading } = useDeepAnalysisPoll(
+  const { deepAnalysis, loading: deepLoading, error: deepError } = useDeepAnalysisPoll(
     status === 'complete' ? submissionId : null
   );
+
+  const categories = useCategories();
 
   const {
     submissions,
@@ -66,14 +69,14 @@ export default function HomePage() {
         />
 
         {/* Deep Analysis */}
-        {(status === 'complete' || deepLoading) && (
-          <DeepAnalysisCard data={deepAnalysis} loading={deepLoading} />
+        {(status === 'complete' || deepLoading || deepError) && (
+          <DeepAnalysisCard data={deepAnalysis} loading={deepLoading} error={deepError} />
         )}
 
         {/* Dashboard */}
         <div className="space-y-4 pt-4 border-t border-gray-200">
           <h2 className="text-lg font-semibold text-gray-900">Past Analyses</h2>
-          <FilterBar activeCategory={activeCategory} onSelect={setActiveCategory} />
+          <FilterBar activeCategory={activeCategory} onSelect={setActiveCategory} categories={categories} />
 
           {listLoading && submissions.length === 0 ? (
             <div className="text-sm text-gray-500">Loading...</div>

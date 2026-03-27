@@ -7,6 +7,26 @@ export async function GET(req: NextRequest) {
   const limit = Math.min(Number(searchParams.get('limit') ?? 20), 100);
   const offset = Number(searchParams.get('offset') ?? 0);
 
+  // If category filter is set, find matching submission IDs from deep_analysis first
+  let submissionIds: string[] | null = null;
+  if (category) {
+    const { data: daRows, error: daError } = await supabase
+      .from('deep_analysis')
+      .select('submission_id, categories')
+      .contains('categories', [category]);
+
+    if (daError) {
+      return NextResponse.json({ error: 'Failed to fetch submissions' }, { status: 500 });
+    }
+
+    submissionIds = (daRows ?? []).map((r: Record<string, unknown>) => r.submission_id as string);
+
+    if (submissionIds.length === 0) {
+      return NextResponse.json({ submissions: [], total: 0, limit, offset });
+    }
+  }
+
+  // Build main query
   let query = supabase
     .from('submissions')
     .select(`
@@ -20,17 +40,22 @@ export async function GET(req: NextRequest) {
         sentiment,
         sentiment_confidence
       )
-    `)
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
+    `, { count: 'exact' })
+    .order('created_at', { ascending: false });
 
-  const { data, error } = await query;
+  if (submissionIds) {
+    query = query.in('id', submissionIds);
+  }
+
+  query = query.range(offset, offset + limit - 1);
+
+  const { data, error, count } = await query;
 
   if (error) {
     return NextResponse.json({ error: 'Failed to fetch submissions' }, { status: 500 });
   }
 
-  // Flatten the joined data and apply category filter
+  // Flatten the joined data
   const submissions = (data ?? [])
     .map((row: Record<string, unknown>) => {
       const da = Array.isArray(row.deep_analysis)
@@ -46,17 +71,7 @@ export async function GET(req: NextRequest) {
         sentiment: da?.sentiment ?? null,
         sentiment_confidence: da?.sentiment_confidence ?? null,
       };
-    })
-    .filter((item: Record<string, unknown>) => {
-      if (!category) return true;
-      const cats = item.categories;
-      return Array.isArray(cats) && (cats as string[]).includes(category);
     });
-
-  // Get total count
-  const { count } = await supabase
-    .from('submissions')
-    .select('id', { count: 'exact', head: true });
 
   return NextResponse.json({
     submissions,

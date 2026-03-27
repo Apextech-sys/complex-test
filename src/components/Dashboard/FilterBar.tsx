@@ -2,17 +2,13 @@
 
 import clsx from 'clsx';
 
-const CATEGORIES = [
-  'technology', 'business', 'science', 'politics', 'health',
-  'entertainment', 'sports', 'education', 'finance', 'other',
-];
-
 interface FilterBarProps {
   activeCategory: string | null;
   onSelect: (category: string | null) => void;
+  categories: string[];
 }
 
-export function FilterBar({ activeCategory, onSelect }: FilterBarProps) {
+export function FilterBar({ activeCategory, onSelect, categories }: FilterBarProps) {
   return (
     <div className="flex flex-wrap gap-2">
       <button
@@ -26,7 +22,7 @@ export function FilterBar({ activeCategory, onSelect }: FilterBarProps) {
       >
         All
       </button>
-      {CATEGORIES.map(cat => (
+      {categories.map(cat => (
         <button
           key={cat}
           onClick={() => onSelect(cat)}

@@ -150,5 +150,11 @@ export async function POST(req: Request) {
     },
   });
 
-  return result.toTextStreamResponse();
+  const streamResponse = result.toTextStreamResponse();
+  // Clone into a new response so we can add the submission ID header
+  const response = new Response(streamResponse.body, {
+    headers: streamResponse.headers,
+  });
+  response.headers.set('X-Submission-Id', submissionId);
+  return response;
 }
