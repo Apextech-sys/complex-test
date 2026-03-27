@@ -3,6 +3,7 @@ import { anthropic } from '@ai-sdk/anthropic';
 import { supabase } from '@/lib/supabase';
 import { SUMMARY_SYSTEM_PROMPT } from '@/constants/prompts';
 import { stripHtml, extractTitle, truncate } from '@/lib/utils';
+import { safeFetch } from '@/lib/safe-fetch';
 import { z } from 'zod';
 
 export const maxDuration = 60;
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10_000);
 
-    const response = await fetch(url, {
+    const response = await safeFetch(url, {
       signal: controller.signal,
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; URLAnalyser/1.0)',

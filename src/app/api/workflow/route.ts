@@ -3,6 +3,7 @@ import { generateText } from 'ai';
 import { anthropic } from '@ai-sdk/anthropic';
 import { supabase } from '@/lib/supabase';
 import { SENTIMENT_ANALYSIS_PROMPT, ENTITY_EXTRACTION_PROMPT } from '@/constants/prompts';
+import { safeFetch } from '@/lib/safe-fetch';
 import { z } from 'zod';
 
 export const maxDuration = 300;
@@ -69,7 +70,7 @@ export async function POST(req: NextRequest) {
 
     let content = submission.content;
     if (!content) {
-      const response = await fetch(submission.url, {
+      const response = await safeFetch(submission.url, {
         signal: AbortSignal.timeout(30_000),
         headers: { 'User-Agent': 'Mozilla/5.0 (compatible; URLAnalyser/1.0)' },
       });
@@ -212,7 +213,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(
-      { success: false, error: `Workflow failed: ${message}` },
+      { success: false, error: 'Internal server error' },
       { status: 500 }
     );
   }

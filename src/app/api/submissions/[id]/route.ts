@@ -43,10 +43,22 @@ export async function GET(
     .limit(1)
     .single();
 
+  // Sanitize workflow run error before returning to client
+  let sanitizedWorkflowRun = workflowRunData ?? null;
+  if (sanitizedWorkflowRun?.error) {
+    sanitizedWorkflowRun = { ...sanitizedWorkflowRun, error: 'An error occurred during processing' };
+  }
+
+  // Sanitize submission error_message
+  const sanitizedSubmission = { ...submission };
+  if (sanitizedSubmission.error_message) {
+    sanitizedSubmission.error_message = 'An error occurred during processing';
+  }
+
   return NextResponse.json({
-    submission,
+    submission: sanitizedSubmission,
     summary: summaryData ?? null,
     deep_analysis: deepAnalysisData ?? null,
-    workflow_run: workflowRunData ?? null,
+    workflow_run: sanitizedWorkflowRun,
   });
 }
